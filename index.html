@@ -950,7 +950,7 @@ window.addEventListener("resize",()=>{if(gameModal.classList.contains("open"))re
 /* Profil altimétrique marqué : plats, longues montées raides (jusqu'à ~75% de pente) et longues descentes rapides */
 function elevationFactorAtKm(km){
   const k=Math.max(0,Math.min(TOTAL_KM,km));
-/*  if(k<8)   return 0.04;                                          // Plat de départ rapide (0 à 8 km)
+  if(k<8)   return 0.04;                                          // Plat de départ rapide (0 à 8 km)
   if(k<24)  return 0.04 + ((k-8)/16)*1.25;                        // Longue montée raide (~75% de pente, 8 à 24 km)
   if(k<31)  return 1.29;                                          // Court replat d'altitude
   if(k<47)  return 1.29 - ((k-31)/16)*1.14;                       // Longue descente rapide (31 à 47 km)
@@ -961,28 +961,8 @@ function elevationFactorAtKm(km){
   if(k<116) return 0.35;                                          // Portion roulante
   if(k<142) return 0.35 + ((k-116)/26)*2.05;                       // Grande ascension finale vers le sommet (116 à 142 km)
   if(k<150) return 2.40;                                          // Sommet
-  return 2.40 - ((k-150)/30)*2.28;                                // Longue descente finale vers l'arche 180 km */
+  return 2.40 - ((k-150)/30)*2.28;                                // Longue descente finale vers l'arche 180 km
 
-
-  if (k < 8)   return 0.04;
-  // Montée 50°
-  if (k < 24)  return 0.04 + ((k - 8) / 16) * 4.00;
-  // Replat
-  if (k < 31)  return 4.04;
-  // Descente 55°
-  if (k < 47)  return 4.04 - ((k - 31) / 16) * 4.00;
-  if (k < 57)  return 0.04;
-  // Montée 60°
-  if (k < 79)  return 0.04 + ((k - 57) / 22) * 5.00;
-  if (k < 86)  return 5.04;
-  // Descente 50°
-  if (k < 106) return 5.04 - ((k - 86) / 20) * 5.00;
-  if (k < 116) return 0.04;
-  // Montée 55°
-  if (k < 142) return 0.04 + ((k - 116) / 26) * 4.50;
-  if (k < 150) return 4.54;
-  // Descente 45°
-  return 4.54 - ((k - 150) / 30) * 4.50;
 
 }
 
