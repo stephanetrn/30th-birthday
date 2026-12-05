@@ -361,11 +361,11 @@ footer h2{line-height:1.4;padding-top:.25em;font-size:clamp(1.9rem,9.5vw,3.2rem)
   <!-- BOUTON JEU & CLASSEMENT EN DESSOUS DES PARTICIPANTS -->
   <div class="game-zone">
     <div class="game-kick">Envie de t'entraîner ?</div>
-    <p class="game-sub">Défi La Diagonale de Stéphou (180 km / 12 000 m D+ en ~4 min) : 1 tap = saut  • Double tap = super saut</p>
+    <p class="game-sub">Défi La Diagonale de Stéfou (180 km / 12 000 m D+ en ~4 min) : 1 tap = saut  • Double tap = super saut</p>
     <button class="btn lime" id="openGame">🏔️ Jeu</button>
 
     <div class="lb-wrap">
-      <div class="lb-title">🏆 Top 10 <em>DIAGONALE DE STEPHOU</em></div>
+      <div class="lb-title">🏆 Top 10 <em>DIAGONALE DE STEFOU</em></div>
       <div id="lbBody"><div class="lb-empty">Chargement des chronos...</div></div>
       <div class="lb-note">DNF = Did not finish pour les non initiés au running</div>
     </div>
@@ -375,7 +375,7 @@ footer h2{line-height:1.4;padding-top:.25em;font-size:clamp(1.9rem,9.5vw,3.2rem)
 <footer class="rv" style="text-align:center"><h2>Trop hâte&nbsp;!</h2></footer>
 
 <!-- MODALE JEU VERTICAL (PORTRAIT) -->
-<div id="gameModal" role="dialog" aria-modal="true" aria-label="La Diagonale de Stéphou">
+<div id="gameModal" role="dialog" aria-modal="true" aria-label="La Diagonale de Stéfou">
   <div class="g-phone">
     <div class="g-hud">
       <div class="g-hud-top">
@@ -950,7 +950,7 @@ window.addEventListener("resize",()=>{if(gameModal.classList.contains("open"))re
 /* Profil altimétrique marqué : plats, longues montées raides (jusqu'à ~75% de pente) et longues descentes rapides */
 function elevationFactorAtKm(km){
   const k=Math.max(0,Math.min(TOTAL_KM,km));
-  if(k<8)   return 0.04;                                          // Plat de départ rapide (0 à 8 km)
+  if(k<8)   return 5;                                          // Plat de départ rapide (0 à 8 km)
   if(k<24)  return 0.04 + ((k-8)/16)*1.25;                        // Longue montée raide (~75% de pente, 8 à 24 km)
   if(k<31)  return 1.29;                                          // Court replat d'altitude
   if(k<47)  return 1.29 - ((k-31)/16)*1.14;                       // Longue descente rapide (31 à 47 km)
