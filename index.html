@@ -716,7 +716,7 @@ function runner(p){
   var skin=SK[hash(p.id+"s")%SK.length],hair=HC[hash(p.id+"h")%HC.length],cap=CAP[hash(p.id+"c")%CAP.length],shorts=SHO[hash(p.id+"o")%SHO.length],hs=hash(p.id+"t")%4,shades=hash(p.id+"g")%3===0,beard=hash(p.id+"b")%4===0;
   var stache=false;
   var shoeCol=p.org?"#ff4fd8":"#7fa6a0";
-  if(p.org){c="#7b3cff";cap="#ff2bd6";hair="#2b1b3d";hs=0;fem=false;shades=false;beard=false;stache=true}
+  if(p.org){c="#7b3cff";cap="#ff2bd6";hair="#2b1b3d";hs=0;fem=false;shades=false;beard=false;stache=true;skin="#f9d9c0"}
   var bf=num.length>=4?12:(num.length===3?14:(num.length===2?17:20));
   var svg=el("svg",{viewBox:"0 0 100 130"});
   svg.appendChild(el("ellipse",{cx:50,cy:124,rx:24,ry:3.4,fill:"rgba(0,0,0,.3)"}));
@@ -743,7 +743,7 @@ function runner(p){
     [[37,58],[63,57.5],[36.5,74.5],[63.5,74]].forEach(function(q){add(el("circle",{cx:q[0],cy:q[1],r:1,fill:"#9a9aa5"}))});
     add(el("text",{x:50,y:66+bf*0.36,"text-anchor":"middle","font-size":bf,"font-weight":"900",fill:O,"font-family":"system-ui,sans-serif"},num));
     arm("arm",32,-1);arm("arm r",68,1);
-    P("M44 44 L44 52 L56 52 L56 44Z",skin);
+    P("M44 44 L44 52 L56 52 L56 44Z",);
     var hd=grp("head");
     C(33.5,29,3.4,skin,hd);C(66.5,29,3.4,skin,hd);
     if(fem){
