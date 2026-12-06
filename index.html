@@ -159,6 +159,8 @@ h2 em{font-style:normal;color:var(--pink)}
 .btns .btn,#goMaybe{white-space:nowrap;padding:12px 14px;font-size:.8rem}
 .btns .btn.ghost{padding:8px}
 #goMaybe{margin-top:2px}
+.drip{animation:drip 1.3s ease-in infinite}
+@keyframes drip{0%{transform:translateY(-2px);opacity:0}25%{opacity:1}100%{transform:translateY(7px);opacity:0}}
 .scr{transform-origin:68px 53px;animation:scr .6s ease-in-out infinite alternate}
 @keyframes scr{from{transform:rotate(-5deg)}to{transform:rotate(7deg)}}
 .qm{animation:qm 1.4s ease-in-out infinite alternate}
@@ -176,6 +178,18 @@ h2 em{font-style:normal;color:var(--pink)}
 .game-kick{font-family:"Permanent Marker",cursive;color:var(--lime);font-size:1.35rem;transform:rotate(-2deg);margin-bottom:6px}
 .game-note{font-family:"Permanent Marker",cursive;font-size:1.02rem;color:var(--ink);opacity:.92;margin:0 auto 12px;transform:rotate(-1deg)}
 .rsvp-note{font-family:system-ui,sans-serif;font-weight:400;font-size:.82rem;line-height:1.5;color:var(--mute);max-width:420px;margin:-6px auto 18px}
+.game-surprise{margin:0 auto 14px;max-width:92%;color:var(--pink);font-family:"Titan One","Arial Black",sans-serif;font-weight:400;font-size:.78rem;letter-spacing:.04em;opacity:.9}
+.pod{display:flex;align-items:flex-end;justify-content:center;gap:6px;margin:2px 0 18px}
+.pod-col{flex:1;min-width:0;max-width:130px;display:flex;flex-direction:column;align-items:center}
+.pod-col .dancer{width:100%}
+.pod-col .dancer svg{width:min(88px,100%);height:auto}
+.pod-dnf{margin:0 0 -2px;font-size:.66rem;padding:2px 8px}
+.pod-block{width:100%;border-radius:12px 12px 0 0;display:flex;flex-direction:column;align-items:center;padding-top:6px;font-family:"Titan One",sans-serif;color:#1a1226;box-shadow:inset 0 2px 0 rgba(255,255,255,.45),0 6px 16px rgba(0,0,0,.35)}
+.pod-block b{font-weight:400;font-size:1.5rem;line-height:1}
+.pod-block small{font-family:system-ui,sans-serif;font-weight:800;font-size:.66rem;margin-top:3px;opacity:.85;font-variant-numeric:tabular-nums}
+.pod-1{height:78px;background:linear-gradient(180deg,#ffe27a,#e0a800)}
+.pod-2{height:60px;background:linear-gradient(180deg,#eef2f8,#aab4c6)}
+.pod-3{height:48px;background:linear-gradient(180deg,#f0b27a,#b8692f)}
 .game-sub{font-family:system-ui,sans-serif;font-size:.86rem;color:var(--mute);margin:0 auto 14px;max-width:380px;font-weight:400}
 .lb-wrap{margin:28px auto 0;max-width:480px;background:linear-gradient(160deg,rgba(123,60,255,.16),rgba(255,43,214,.07) 55%,rgba(22,16,38,.95));border:2px solid var(--line);border-radius:22px;padding:20px 14px 16px;box-shadow:0 14px 34px rgba(0,0,0,.4),0 0 40px rgba(123,60,255,.12)}
 .lb-title{font-family:"Titan One",sans-serif;font-size:1.2rem;letter-spacing:.04em;text-transform:uppercase;color:var(--ink);margin-bottom:14px;line-height:1.15}
@@ -413,11 +427,13 @@ footer h2{line-height:1.4;padding-top:.25em;font-size:clamp(1.9rem,9.5vw,3.2rem)
     <div class="game-kick">Envie de t'entraîner ?</div>
     <div class="game-note">Mais tout n’est pas une compèt’ dans la vie..</div>
     <p class="game-sub">Défi La Diagonale de Stéfou (180 km / 12 000 m D+ en ~4 min) : 1 tap = saut  • Double tap = super saut</p>
+    <div class="game-surprise">🎁 Petite surprise pour le podium et les finishers</div>
     <button class="btn lime" id="openGame">🏔️ Jeu</button>
     <div class="game-notice" id="gameNotice"></div>
 
     <div class="lb-wrap">
       <div class="lb-title">🏆 Classement <em>La Diagonale de Stéfou</em></div>
+      <div id="podium"></div>
       <div id="lbBody"><div class="lb-empty">Chargement des chronos...</div></div>
       <div class="lb-note">DNF = Did not finish pour les non initiés au running</div>
     </div>
@@ -738,6 +754,7 @@ function runner(p){
   var c=COLORS[hash(p.id)%COLORS.length];
   var delay=-(hash(p.id)%45)/100;
   var num=p.bib?String(p.bib):(p.org?"1":String(1000+hash(p.id+"bib")%9000));
+  var tired=!!p.tired;   // DNF sur le podium : épuisé, bouche triste et gouttes de sueur
   var hurt=!!p.hurt;   // DNS : personnage blessé, avec béquilles
   var sit=!!p.sit;     // liste d’attente : assis sur un banc, se gratte la tête
   var showBib=!hurt&&!sit;   // pas de dossard pour ceux qui ne sont pas (encore) inscrits à la course
@@ -824,12 +841,19 @@ function runner(p){
       P("M33.5 18 Q50 12.5 66.5 18 L66.5 24 Q50 18.5 33.5 24Z","#fff",2,hd);
       add(el("path",{d:"M50 15.5 V21.5 M47 18.5 H53",stroke:"#e5395b","stroke-width":1.8,"stroke-linecap":"round",fill:"none"}),hd);
     }
+    if(tired){
+      [[73,20,0],[26.5,31,-.7],[69,8,-1.3]].forEach(function(q){
+        var dg=el("g",{"class":"drip"});dg.style.animationDelay=q[2]+"s";
+        dg.appendChild(el("path",{d:"M"+q[0]+" "+(q[1]-7)+" Q"+(q[0]+5.5)+" "+(q[1]+1)+" "+q[0]+" "+(q[1]+5)+" Q"+(q[0]-5.5)+" "+(q[1]+1)+" "+q[0]+" "+(q[1]-7)+"Z",fill:"#6bb8ff",stroke:O,"stroke-width":1.4,"stroke-linejoin":"round"}));
+        hd.appendChild(dg);
+      });
+    }
     if(hs===2&&!fem)add(el("path",{d:"M34 19 Q50 13 66 19",fill:"none",stroke:c,"stroke-width":5,"stroke-linecap":"round"}),hd);
     if(shades){P("M36 24 L48 24 L47 31 Q42 33 37 31Z","#1a1a22",2,hd);P("M52 24 L64 24 L63 31 Q58 33 53 31Z","#1a1a22",2,hd);P("M48 25.5 L52 25.5",null,2,hd)}
     else{C(43,27,2,O,hd);C(57,27,2,O,hd)}
     if(beard&&!fem)P("M35 32 Q36 48 50 48 Q64 48 65 32 Q60 39 50 39 Q40 39 35 32Z",hair,2,hd);
     else if(stache){P("M45 41.5 Q50 45 55 41.5",null,2,hd);P("M41 36 Q46 32.5 50 35.5 Q54 32.5 59 36 Q54 40 50 37.5 Q46 40 41 36Z",hair,1.8,hd)}
-    else if(hurt)P("M44 40 Q50 35 56 40",null,2.2,hd);
+    else if(hurt||tired)P("M44 40.5 Q50 35 56 40.5",null,2.2,hd);
     else if(sit)P("M45 39 Q50 38 56 40.5",null,2.2,hd);
     else P("M44 37 Q50 42 56 37",null,2.2,hd);
     if(fem){P("M40 25 L38.5 23.5",null,1.6,hd);P("M60 25 L61.5 23.5",null,1.6,hd)}
@@ -987,11 +1011,32 @@ function formatChrono(sec){
   return String(m).padStart(2,"0")+":"+String(rem).padStart(2,"0")+"."+tenths;
 }
 
+/* Podium : les 3 premiers du classement, en personnages (le classement complet reste affiché dessous) */
+function renderPodium(sorted){
+  const box=document.getElementById("podium");if(!box)return;
+  box.textContent="";
+  const top=sorted.slice(0,3);if(!top.length)return;
+  const wrap=document.createElement("div");wrap.className="pod";
+  [1,0,2].forEach(i=>{
+    const row=top[i];if(!row)return;
+    const k=normName(row.name);
+    const person=people.filter(p=>normName(p.name)===k)[0]||{id:"pod_"+k,name:String(row.name||"Anonyme"),sex:""};
+    const col=document.createElement("div");col.className="pod-col";
+    if(!isFinisherRow(row)){const d=document.createElement("div");d.className="badge-dnf pod-dnf";d.textContent="DNF";col.appendChild(d);}
+    col.appendChild(runner(isFinisherRow(row)?person:Object.assign({},person,{tired:true})));
+    const blk=document.createElement("div");blk.className="pod-block pod-"+(i+1);
+    const val=isFinisherRow(row)?("🏁 "+formatChrono(row.timeSec)):((Number(row.km)||0).toFixed(1)+" km");
+    blk.innerHTML="<b>"+(i+1)+"</b><small>"+esc(val)+"</small>";
+    col.appendChild(blk);wrap.appendChild(col);
+  });
+  box.appendChild(wrap);
+}
 function renderLeaderboard(){
   const box=document.getElementById("lbBody");
   /* Classement général : tous les inscrits qui ont joué, même s'ils se sont désinscrits depuis (un résultat par personne) */
   const reg=new Set(people.map(p=>normName(p.name)));
   const sorted=sortScores(bestPerPlayer(scoresList.filter(r=>r.reg===true||reg.has(normName(r.name)))));
+  renderPodium(sorted);
   if(sorted.length===0){
     box.innerHTML='<div class="lb-empty">Personne n’a encore pris le départ. Sois le premier à poser un dossard ! 🏃</div>';
     return;
