@@ -155,7 +155,14 @@ h2 em{font-style:normal;color:var(--pink)}
 .dancer .leg.r{transform-origin:60px 98px;animation-name:legR}
 .dancer .all{animation:bounce .3s ease-in-out infinite alternate}
 .dancer .all.inj{animation:none}
-#goNo{padding:13px 22px;font-size:.9rem}
+.btns{display:flex;gap:8px;justify-content:center;flex-basis:100%}
+.btns .btn,#goMaybe{white-space:nowrap;padding:12px 14px;font-size:.8rem}
+.btns .btn.ghost{padding:8px}
+#goMaybe{margin-top:2px}
+.scr{transform-origin:68px 53px;animation:scr .6s ease-in-out infinite alternate}
+@keyframes scr{from{transform:rotate(-5deg)}to{transform:rotate(7deg)}}
+.qm{animation:qm 1.4s ease-in-out infinite alternate}
+@keyframes qm{from{transform:translateY(0)}to{transform:translateY(-3px)}}
 .dancer .head{transform-origin:50px 46px;animation:wob 1.2s ease-in-out infinite alternate}
 @keyframes armL{from{transform:rotate(-20deg)}to{transform:rotate(22deg)}}
 @keyframes armR{from{transform:rotate(22deg)}to{transform:rotate(-20deg)}}
@@ -168,6 +175,7 @@ h2 em{font-style:normal;color:var(--pink)}
 .game-zone{margin-top:42px;padding-top:32px;border-top:2px dashed var(--line)}
 .game-kick{font-family:"Permanent Marker",cursive;color:var(--lime);font-size:1.35rem;transform:rotate(-2deg);margin-bottom:6px}
 .game-note{font-family:"Permanent Marker",cursive;font-size:1.02rem;color:var(--ink);opacity:.92;margin:0 auto 12px;transform:rotate(-1deg)}
+.rsvp-note{font-family:system-ui,sans-serif;font-weight:400;font-size:.82rem;line-height:1.5;color:var(--mute);max-width:420px;margin:-6px auto 18px}
 .game-sub{font-family:system-ui,sans-serif;font-size:.86rem;color:var(--mute);margin:0 auto 14px;max-width:380px;font-weight:400}
 .lb-wrap{margin:28px auto 0;max-width:480px;background:linear-gradient(160deg,rgba(123,60,255,.16),rgba(255,43,214,.07) 55%,rgba(22,16,38,.95));border:2px solid var(--line);border-radius:22px;padding:20px 14px 16px;box-shadow:0 14px 34px rgba(0,0,0,.4),0 0 40px rgba(123,60,255,.12)}
 .lb-title{font-family:"Titan One",sans-serif;font-size:1.2rem;letter-spacing:.04em;text-transform:uppercase;color:var(--ink);margin-bottom:14px;line-height:1.15}
@@ -381,7 +389,8 @@ footer h2{line-height:1.4;padding-top:.25em;font-size:clamp(1.9rem,9.5vw,3.2rem)
 
 <section class="rv" id="rsvp">
   <h2>Alors,<br><em>tu prends ton dossard ?</em></h2>
-  <div class="join"><input id="name" type="text" maxlength="20" placeholder="Ton prénom" autocomplete="given-name"><div class="seg" id="sexMe"><button type="button" data-v="m" aria-label="Homme">♂</button><button type="button" data-v="f" aria-label="Femme">♀</button></div><button class="btn alt" id="goNo">Je ne serai pas là</button><button class="btn" id="go">Je serai là 🏃</button></div>
+  <p class="rsvp-note">Tu pourras bien évidemment changer d’avis plus tard. Je vous demande de répondre assez tôt afin de connaître approximativement le nombre de personnes pour pouvoir réserver le logement le plus rapidement possible.</p>
+  <div class="join"><input id="name" type="text" maxlength="20" placeholder="Ton prénom" autocomplete="given-name"><div class="seg" id="sexMe"><button type="button" data-v="m" aria-label="Homme">♂</button><button type="button" data-v="f" aria-label="Femme">♀</button></div><div class="btns"><button class="btn alt" id="goNo">Je ne serai pas là</button><button class="btn" id="go">Je serai là 🏃</button></div><button class="btn alt" id="goMaybe">Je ne sais pas encore</button></div>
   <div class="msg" id="msg"></div>
   <div id="plusBox" style="display:none;margin-top:10px">
     <div class="join" id="plusRow" style="display:none;margin-bottom:6px"><input id="plusName" type="text" maxlength="20" placeholder="Prénom de ton +1"><div class="seg" id="sexPlus"><button type="button" data-v="m" aria-label="Homme">♂</button><button type="button" data-v="f" aria-label="Femme">♀</button></div><button class="btn sm" id="plusOk" style="margin:0">Valider</button></div>
@@ -389,6 +398,10 @@ footer h2{line-height:1.4;padding-top:.25em;font-size:clamp(1.9rem,9.5vw,3.2rem)
   </div>
   <div class="count" id="count"></div>
   <div class="stage" id="stage"></div>
+  <div id="waitBox" style="display:none">
+    <div class="count">En liste d’attente</div>
+    <div class="stage" id="stageWait"></div>
+  </div>
   <div id="dnsBox" style="display:none">
     <div class="count" id="countNo">Liste des DNS</div>
     <div class="stage" id="stageNo"></div>
@@ -699,7 +712,8 @@ document.getElementById("ics").addEventListener("click",function(){
    ========================================================= */
 var COLORS=["#ff2bd6","#c8ff2e","#3ac6a8","#7b3cff","#ff8a3d","#2fa4ff","#ffd23d","#6bbf3b"];
 var NS="http://www.w3.org/2000/svg";
-var stageNo=document.getElementById("stageNo"),dnsBox=document.getElementById("dnsBox"),goNo=document.getElementById("goNo");
+var stageNo=document.getElementById("stageNo"),dnsBox=document.getElementById("dnsBox"),goNo=document.getElementById("goNo"),goMaybe=document.getElementById("goMaybe"),stageWait=document.getElementById("stageWait"),waitBox=document.getElementById("waitBox");
+function lockBtns(v){go.disabled=goNo.disabled=goMaybe.disabled=v}
 var stage=document.getElementById("stage"),count=document.getElementById("count"),
     msg=document.getElementById("msg"),nameIn=document.getElementById("name"),go=document.getElementById("go");
 var plusBox=document.getElementById("plusBox"),plusBtn=document.getElementById("plusBtn"),plusRow=document.getElementById("plusRow"),plusName=document.getElementById("plusName"),plusOk=document.getElementById("plusOk"),myPlus="",sexMe="",sexPlus="";
@@ -725,6 +739,8 @@ function runner(p){
   var delay=-(hash(p.id)%45)/100;
   var num=p.bib?String(p.bib):(p.org?"1":String(1000+hash(p.id+"bib")%9000));
   var hurt=!!p.hurt;   // DNS : personnage blessé, avec béquilles
+  var sit=!!p.sit;     // liste d’attente : assis sur un banc, se gratte la tête
+  var showBib=!hurt&&!sit;   // pas de dossard pour ceux qui ne sont pas (encore) inscrits à la course
   var medal=!p.tag&&hasFinished(p.name);   // médaille autour du cou pour les finishers
   var label=document.createElement("div");label.className="nm";label.textContent=p.name+(p.org?" 👑":"")+(p.tag?" +1":"");
   wrap.appendChild(label);
@@ -738,7 +754,7 @@ function runner(p){
   var svg=el("svg",{viewBox:"0 0 100 130"});
   svg.appendChild(el("ellipse",{cx:50,cy:124,rx:24,ry:3.4,fill:"rgba(0,0,0,.3)"}));
   function fig(){
-    var g=el("g",{"class":"all"+(hurt?" inj":"")});g.style.animationDelay=delay+"s";
+    var g=el("g",{"class":"all"+((hurt||sit)?" inj":"")});g.style.animationDelay=delay+"s";
     var LN=O;
     function add(n,t){(t||g).appendChild(n);return n}
     function grp(cls){var x=el("g",{"class":cls});x.style.animationDelay=delay+"s";g.appendChild(x);return x}
@@ -752,7 +768,11 @@ function runner(p){
       P("M"+(x-9)+" 123 Q"+(x-8)+" 112 "+(x+1)+" 112 L"+(x+8)+" 115 Q"+(x+11)+" 121 "+(x+7)+" 123Z",shoeCol,2.2,l);
       add(el("path",{d:"M"+(x-8)+" 121 H"+(x+9),stroke:"#fff","stroke-width":2.2,"stroke-linecap":"round"}),l)}
     function arm(cls,sx,d){var a=grp(cls);L(sx,53,sx+d*10,68,c,8,a);L(sx+d*10,68,sx+d*3,59,skin,5.4,a);C(sx+d*2,58,4.6,skin,a)}
-    if(hurt){
+    if(sit){ /* banc derrière le personnage */
+      L(16,106,16,124,"#8d5a3b",5);L(84,106,84,124,"#8d5a3b",5);
+      L(10,100,90,100,"#c68a5c",8);
+      leg("",40);leg("",60);
+    }else if(hurt){
       leg("",40);
       var l2=grp("");   /* jambe droite pliée, plâtre */
       L(60,98,66,108,skin,8,l2);L(66,108,58,117,"#fff",9,l2);
@@ -765,9 +785,9 @@ function runner(p){
     if(medal){ /* ruban de la médaille finisher autour du cou */
       L(43,49,48,79,"#ff2bd6",3.2);L(57,49,52,79,"#c8ff2e",3.2);
     }
-    P("M35 56 L65 55 L66 76 L34 77Z","#fff",2);
-    [[37,58],[63,57.5],[36.5,74.5],[63.5,74]].forEach(function(q){add(el("circle",{cx:q[0],cy:q[1],r:1,fill:"#9a9aa5"}))});
-    add(el("text",{x:50,y:66+bf*0.36,"text-anchor":"middle","font-size":bf,"font-weight":"900",fill:O,"font-family":"system-ui,sans-serif"},num));
+    if(showBib)P("M35 56 L65 55 L66 76 L34 77Z","#fff",2);
+    if(showBib)[[37,58],[63,57.5],[36.5,74.5],[63.5,74]].forEach(function(q){add(el("circle",{cx:q[0],cy:q[1],r:1,fill:"#9a9aa5"}))});
+    if(showBib)add(el("text",{x:50,y:66+bf*0.36,"text-anchor":"middle","font-size":bf,"font-weight":"900",fill:O,"font-family":"system-ui,sans-serif"},num));
     if(medal){ /* médaille finisher */
       C(50,83,7,"#ffd23d");
       add(el("circle",{cx:50,cy:83,r:4.4,fill:"none",stroke:"#d99a00","stroke-width":1.2}));
@@ -778,6 +798,8 @@ function runner(p){
       L(27.5,66,36,66,"#fff",3);L(64,66,72.5,66,"#fff",3);
       L(32,53,32,66,c,8);C(31.6,66,4.6,skin);
       L(68,53,68,66,c,8);C(68.4,66,4.6,skin);
+    }else if(sit){ /* bras gauche posé sur la cuisse (le droit se gratte la tête, dessiné après la tête) */
+      L(32,53,31,70,c,8);L(31,70,35,86,skin,5.4);C(35.5,87,4.6,skin);
     }else{arm("arm",32,-1);arm("arm r",68,1);}
     P("M44 44 L44 52 L56 52 L56 44Z",skin);
     var hd=grp("head");
@@ -808,31 +830,41 @@ function runner(p){
     if(beard&&!fem)P("M35 32 Q36 48 50 48 Q64 48 65 32 Q60 39 50 39 Q40 39 35 32Z",hair,2,hd);
     else if(stache){P("M45 41.5 Q50 45 55 41.5",null,2,hd);P("M41 36 Q46 32.5 50 35.5 Q54 32.5 59 36 Q54 40 50 37.5 Q46 40 41 36Z",hair,1.8,hd)}
     else if(hurt)P("M44 40 Q50 35 56 40",null,2.2,hd);
+    else if(sit)P("M45 39 Q50 38 56 40.5",null,2.2,hd);
     else P("M44 37 Q50 42 56 37",null,2.2,hd);
     if(fem){P("M40 25 L38.5 23.5",null,1.6,hd);P("M60 25 L61.5 23.5",null,1.6,hd)}
+    if(sit){
+      var sc=grp("scr");
+      L(68,53,76,40,c,8,sc);L(76,40,65,26,skin,5.4,sc);C(64,24,4.6,skin,sc);
+      var q=el("text",{x:82,y:20,"text-anchor":"middle","font-size":17,"font-weight":"900",fill:"#c8ff2e",stroke:O,"stroke-width":.8,"font-family":"system-ui,sans-serif","class":"qm"},"?");
+      g.appendChild(q);
+    }
     return g}
   svg.appendChild(fig());wrap.appendChild(svg);
   return wrap;
 }
 
 function render(){
-  stage.textContent="";stageNo.textContent="";
-  var items=[],outs=[];
+  stage.textContent="";stageNo.textContent="";stageWait.textContent="";
+  var items=[],outs=[],waits=[];
   people.slice().sort(function(a,b){return (b.org?1:0)-(a.org?1:0)}).forEach(function(x){
     if(x.status==="out"){outs.push(Object.assign({hurt:true},x));return}
+    if(x.status==="maybe"){waits.push(Object.assign({sit:true},x));return}
     items.push(x);if(x.plus)items.push({id:x.id+"+1",name:x.plus,tag:true,bib:x.plusBib,sex:x.plusSex})});
   items.forEach(function(x){stage.appendChild(runner(x))});
   outs.forEach(function(x){stageNo.appendChild(runner(x))});
+  waits.forEach(function(x){stageWait.appendChild(runner(x))});
+  waitBox.style.display=waits.length?"block":"none";
   dnsBox.style.display=outs.length?"block":"none";
-  plusBox.style.display=(mine&&myStatus!=="out")?"block":"none";
+  plusBox.style.display=(mine&&myStatus==="in")?"block":"none";
   plusBtn.textContent=myPlus?"✖ Retirer mon +1 ("+myPlus+")":"➕ Ajouter un +1";
   if(myPlus)plusRow.style.display="none";
   var n=items.length;
   count.textContent=n===0?"Sois le premier à confirmer 👇":(n===1?"1 personne vient":n+" personnes viennent");
   if(mine){
-    go.textContent=myStatus==="out"?"Changer d’avis":"Me désinscrire";go.className="btn ghost";goNo.style.display="none";nameIn.style.display="none";sexMeBox.style.display="none";
-    msg.textContent=myStatus==="out"?"C’est noté, dommage de ne pas te voir sur la ligne de départ... 😢\n(Tu peux quand même t’entraîner avec le jeu, et changer d’avis quand tu veux.)":"C’est noté, tu es sur la ligne de départ ! 🏃\n(Je te rassure, on ne va pas que courir...)";
-  }else{go.textContent="Je serai là 🏃";go.className="btn";goNo.style.display="";nameIn.style.display="";sexMeBox.style.display="flex";msg.textContent=""}
+    go.textContent=myStatus==="in"?"Me désinscrire":"Changer d’avis";go.className="btn ghost";goNo.style.display="none";goMaybe.style.display="none";nameIn.style.display="none";sexMeBox.style.display="none";
+    msg.textContent=myStatus==="out"?"C’est noté, dommage de ne pas te voir sur la ligne de départ... 😢\n(Tu peux quand même t’entraîner avec le jeu, et changer d’avis quand tu veux.)":(myStatus==="maybe"?"C’est noté, tu es en liste d’attente, prends le temps de réfléchir ! 🤔\n(Tu peux quand même t’entraîner avec le jeu, et changer d’avis quand tu veux.)":"C’est noté, tu es sur la ligne de départ ! 🏃\n(Je te rassure, on ne va pas que courir...)");
+  }else{go.textContent="Je serai là 🏃";go.className="btn";goNo.style.display="";goMaybe.style.display="";nameIn.style.display="";sexMeBox.style.display="flex";msg.textContent=""}
 }
 
 /* Prénoms déjà utilisés (sans tenir compte des majuscules ni des accents) : participants et +1 des autres */
@@ -849,20 +881,21 @@ function nameTaken(n,myUid,forPlus){
 async function register(status){
   if(!myId){msg.textContent="Connexion en cours, réessaie dans 2 secondes...";return}
   var ref=doc(db,"participants",myId);
-  go.disabled=true;goNo.disabled=true;
+  lockBtns(true);
   try{
-    if(mine){await deleteDoc(ref);go.disabled=false;goNo.disabled=false;return}
+    if(mine){await deleteDoc(ref);lockBtns(false);return}
     var n=nameIn.value.trim();
-    if(!n){msg.textContent="Dis-nous ton prénom !";nameIn.focus();go.disabled=false;goNo.disabled=false;return}
-    if(!sexMe){msg.textContent="Choisis ton personnage : homme ou femme 🙂";go.disabled=false;goNo.disabled=false;return}
-    if(nameTaken(n,myId)){msg.textContent="Quelqu’un s’est déjà inscrit avec le prénom « "+n+" » 😅 Mets plutôt ton surnom (ou ton prénom + l’initiale de ton nom) !";nameIn.focus();go.disabled=false;goNo.disabled=false;return}
+    if(!n){msg.textContent="Dis-nous ton prénom !";nameIn.focus();lockBtns(false);return}
+    if(!sexMe){msg.textContent="Choisis ton personnage : homme ou femme 🙂";lockBtns(false);return}
+    if(nameTaken(n,myId)){msg.textContent="Quelqu’un s’est déjà inscrit avec le prénom « "+n+" » 😅 Mets plutôt ton surnom (ou ton prénom + l’initiale de ton nom) !";nameIn.focus();lockBtns(false);return}
     var isStephane = status!=="out" && n.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"") === "stephane" && !people.some(p=>p.org);
-    await setDoc(ref,{name:n,at:Date.now(),org:isStephane,bib:isStephane?1:nextBib(),sex:sexMe,status:status==="out"?"out":"in"});
+    await setDoc(ref,{name:n,at:Date.now(),org:isStephane,bib:isStephane?1:(status==="in"?nextBib():0),sex:sexMe,status:(status==="out"||status==="maybe")?status:"in"});
   }catch(e){msg.textContent="Oups, l’enregistrement a échoué. Vérifie Firestore !"}
-  go.disabled=false;goNo.disabled=false;
+  lockBtns(false);
 }
 go.addEventListener("click",function(){register("in")});
 goNo.addEventListener("click",function(){register("out")});
+goMaybe.addEventListener("click",function(){register("maybe")});
 nameIn.addEventListener("keydown",function(e){if(e.key==="Enter")go.click()});
 
 plusBtn.addEventListener("click", async function(){
@@ -899,7 +932,7 @@ onAuthStateChanged(auth,(user)=>{
   if(!user)return;
   myId=user.uid;
   onSnapshot(query(collection(db,"participants"),orderBy("at","asc")),(snap)=>{
-    people=snap.docs.map(d=>{var x=d.data()||{};return{id:d.id,name:String(x.name||"?"),org:x.org===true,plus:String(x.plus||""),bib:Number(x.bib)||0,plusBib:Number(x.plusBib)||0,sex:String(x.sex||""),plusSex:String(x.plusSex||""),status:x.status==="out"?"out":"in"}});
+    people=snap.docs.map(d=>{var x=d.data()||{};return{id:d.id,name:String(x.name||"?"),org:x.org===true,plus:String(x.plus||""),bib:Number(x.bib)||0,plusBib:Number(x.plusBib)||0,sex:String(x.sex||""),plusSex:String(x.plusSex||""),status:(x.status==="out"||x.status==="maybe")?x.status:"in"}});
     mine=people.some(q=>q.id===myId);
     var me=people.filter(q=>q.id===myId)[0];
     myPlus=me?me.plus:"";
