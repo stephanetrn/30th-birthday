@@ -246,6 +246,24 @@ h2 em{font-style:normal;color:var(--pink)}
 .adm-b.red{border-color:rgba(255,90,90,.8);color:#ff8a8a}
 .adm-chips{display:flex;gap:6px;flex-wrap:wrap}
 .adm-chip{background:rgba(123,60,255,.16);border:1px solid rgba(123,60,255,.5);color:var(--ink);border-radius:999px;padding:5px 10px;font-size:.74rem;font-family:system-ui,sans-serif;cursor:pointer}
+.adm-tabs{display:flex;gap:8px;margin:0 0 12px}
+.adm-tab{flex:1;background:var(--card);border:1px solid var(--line);color:var(--mute);border-radius:999px;padding:9px 10px;font-size:.85rem;font-family:system-ui,sans-serif;cursor:pointer}
+.adm-tab.on{border-color:var(--pink);color:var(--ink);background:rgba(255,43,214,.14)}
+#admBudget{display:none}
+.bud-sec{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:10px;color:var(--ink)}
+.bud-h{font-size:.8rem;color:var(--mute);margin-bottom:6px}
+.bud-row{display:flex;gap:8px}
+.bud-row label{flex:1;font-size:.75rem;color:var(--mute);display:flex;flex-direction:column;gap:3px}
+.bud-sec input[type=text]{width:100%;background:var(--bg);border:1px solid var(--line);color:var(--ink);border-radius:8px;padding:8px 10px;font-size:16px;font-family:system-ui,sans-serif}
+.bud-chk{display:flex;align-items:center;gap:8px;font-size:.85rem;margin-top:8px}
+.bud-tot{font-size:.78rem;margin-top:6px;color:var(--mute)}.bud-tot.bad{color:#ff9d9d}
+.bud-tbl{width:100%;border-collapse:collapse;font-size:.88rem}
+.bud-tbl th{font-weight:400;color:var(--mute);font-size:.75rem;text-align:right;padding:2px 0 6px}
+.bud-tbl td{padding:5px 0;border-top:1px solid var(--line);text-align:right}
+.bud-tbl td:first-child{text-align:left;color:var(--mute)}
+.bud-tbl tr.big td{font-weight:700;color:var(--ink);font-size:.95rem}
+.bud-tbl tr.big td:first-child{color:var(--ink)}
+.bud-warn{color:#ffd23d;font-size:.8rem;margin-top:8px}
 .badge-fin{display:inline-block;margin-left:6px;padding:2px 6px;font-size:.65rem;font-weight:900;letter-spacing:.05em;border-radius:6px;background:rgba(200,255,46,.22);border:1px solid var(--lime);color:var(--lime);vertical-align:middle}
 .lb-empty{color:var(--mute);font-family:system-ui,sans-serif;font-size:.9rem;padding:12px 0}
 .lb-note{margin-top:10px;font-family:system-ui,sans-serif;font-size:.78rem;color:var(--mute);font-style:italic;font-weight:400}
@@ -440,9 +458,14 @@ body.night .hero>#nt{opacity:1}
 <button id="admBtn" type="button" aria-label="Espace organisateur">🛠️</button>
 <div id="adm" role="dialog" aria-label="Espace organisateur"><div class="adm-in">
   <div class="adm-top"><b>Espace organisateur</b><button id="admX" type="button" aria-label="Fermer">✕</button></div>
-  <input id="admQ" type="search" placeholder="Rechercher un prénom" autocomplete="off">
+  <div class="adm-tabs"><button type="button" class="adm-tab on" id="admTabP">👥 Participants</button><button type="button" class="adm-tab" id="admTabB">💰 Budget</button></div>
   <div id="admMsg" class="adm-msg"></div>
+  <div id="admPeople">
+  <input id="admQ" type="search" placeholder="Rechercher un prénom" autocomplete="off">
+  <button id="admBk" type="button" class="adm-b" style="margin:0 0 10px">💾 Sauvegarder les données</button>
   <div id="admList"></div>
+  </div>
+  <div id="admBudget"></div>
 </div></div>
 
 <section class="hero">
@@ -1319,7 +1342,9 @@ function refreshAdmin(){
   if(!admBtn)return;
   var ok=isAdmin();admBtn.style.display=ok?"flex":"none";
   if(!ok){adm.classList.remove("open");return}
+  budSub();
   if(!adm.classList.contains("open"))return;
+  budRender();
   var w=document.getElementById("admWhy"),foc=!!w&&document.activeElement===w;
   if(w)admWhyVal=w.value;
   var q=normName(admQ.value);
@@ -1347,17 +1372,111 @@ function refreshAdmin(){
         +ADM_WHY.map(function(t){return '<button type="button" class="adm-chip" data-act="chip" data-t="'+esc(t)+'">'+esc(t)+'</button>'}).join("")
         +'</div><div class="adm-act"><button type="button" class="adm-b red" data-act="dqok" data-key="'+esc(e.key)+'">'+(dq?"Enregistrer le motif":"Disqualifier")+'</button><button type="button" class="adm-b" data-act="cancel">Annuler</button></div>';
     }else if(!isOrg){
-      html+='<div class="adm-act">'+(dq?'<button type="button" class="adm-b" data-act="dq" data-key="'+esc(e.key)+'">Modifier le motif</button><button type="button" class="adm-b" data-act="undo" data-key="'+esc(e.key)+'">Réintégrer</button>':'<button type="button" class="adm-b red" data-act="dq" data-key="'+esc(e.key)+'">Disqualifier</button>')+'</div>';
+      html+='<div class="adm-act">'+(dq?'<button type="button" class="adm-b" data-act="dq" data-key="'+esc(e.key)+'">Modifier le motif</button><button type="button" class="adm-b" data-act="undo" data-key="'+esc(e.key)+'">Réintégrer</button>':'<button type="button" class="adm-b red" data-act="dq" data-key="'+esc(e.key)+'">Disqualifier</button>')+(e.reg.length?'<button type="button" class="adm-b red" data-act="del" data-key="'+esc(e.key)+'">🗑️ Supprimer l’inscription</button>':'')+'</div>';
     }
     html+='</div>';
   });
   admList.innerHTML=html;
   var w2=document.getElementById("admWhy");if(w2){w2.value=admWhyVal;if(foc)w2.focus()}
 }
+/* ----- Onglet Budget (privé : document Firestore lisible/modifiable seulement par l'organisateur) ----- */
+var bud={tLow:50,tHigh:80,ownMin:0,ownMax:0,logement:0,pN:40,pB:25,pA:20,pI:15,inc:false},budSubOn=false,budTab="people",budTimer=null;
+var BUD_KEYS=["tLow","tHigh","ownMin","ownMax","logement","pN","pB","pA","pI"];
+var BUD_IDS={bLow:"tLow",bHigh:"tHigh",bOwnMin:"ownMin",bOwnMax:"ownMax",bLog:"logement",bPN:"pN",bPB:"pB",bPA:"pA",bPI:"pI"};
+function budSub(){
+  if(budSubOn)return;budSubOn=true;
+  onSnapshot(collection(db,"budget"),function(snap){
+    snap.docs.forEach(function(d){
+      if(d.id!=="main")return;var x=d.data()||{};
+      BUD_KEYS.forEach(function(k){if(typeof x[k]==="number"&&isFinite(x[k]))bud[k]=x[k]});
+      bud.inc=x.inc===true;
+    });
+    budRender(true);
+  },function(){});
+}
+function eur(v){return Math.round(v).toLocaleString("fr-FR")+" €"}
+function budCount(){
+  var inn=0,mb=0;
+  people.forEach(function(p){if(p.org)return;var k=1+(p.plus?1:0);if(p.status==="in")inn+=k;else if(p.status==="maybe")mb+=k});
+  return{inn:inn,mb:mb,n:inn+(bud.inc?mb:0)};
+}
+function budRes(){
+  var box=document.getElementById("budRes"),cnt=document.getElementById("budCnt");if(!box||!cnt)return;
+  var c=budCount();
+  cnt.innerHTML='<b style="font-size:1.4rem">'+c.n+'</b> personne'+(c.n>1?"s":"")+' <span style="color:var(--mute);font-size:.8rem">('+c.inn+' présent'+(c.inn>1?"s":"")+' avec les +1'+(bud.inc?' + '+c.mb+' en attente':(c.mb?' ; '+c.mb+' en attente non comptés':''))+')</span>';
+  var tot=bud.pN+bud.pB+bud.pA+bud.pI;
+  var te=document.getElementById("budPct");
+  if(te){te.textContent="Total : "+(Math.round(tot*10)/10)+" %"+(Math.abs(tot-100)<.05?" ✅":" (doit faire 100 %)");te.className="bud-tot"+(Math.abs(tot-100)<.05?"":" bad")}
+  var sc=[{rate:bud.tLow,own:bud.ownMin},{rate:bud.tHigh,own:bud.ownMax}].map(function(s){
+    var rev=c.n*s.rate,total=rev+s.own,rest=total-bud.logement,r=Math.max(0,rest);
+    return{rev:rev,own:s.own,total:total,rest:rest,N:r*bud.pN/100,B:r*bud.pB/100,A:r*bud.pA/100,I:r*bud.pI/100};
+  });
+  function row(l,f,cls){return '<tr'+(cls?' class="'+cls+'"':'')+'><td>'+l+'</td><td>'+eur(sc[0][f])+'</td><td>'+eur(sc[1][f])+'</td></tr>'}
+  var warn=(sc[0].rest<0||sc[1].rest<0)?'<div class="bud-warn">⚠️ Le logement dépasse le budget dans au moins un scénario.</div>':"";
+  box.innerHTML='<div class="bud-sec"><table class="bud-tbl"><tr><th></th><th>Prudent</th><th>Confortable</th></tr>'
+    +'<tr><td>Participation ('+c.n+' × '+bud.tLow+' / '+bud.tHigh+' €)</td><td>'+eur(sc[0].rev)+'</td><td>'+eur(sc[1].rev)+'</td></tr>'
+    +row("Ma contribution","own")+row("Budget total","total","big")
+    +'<tr><td>Logement (fixe)</td><td>'+eur(bud.logement)+'</td><td>'+eur(bud.logement)+'</td></tr>'
+    +row("Reste à répartir","rest","big")
+    +row("🍖 Nourriture ("+bud.pN+" %)","N")+row("🍺 Boisson ("+bud.pB+" %)","B")+row("🎲 Activités ("+bud.pA+" %)","A")+row("🛟 Imprévus ("+bud.pI+" %)","I")
+    +'</table>'+warn+'</div>';
+}
+function budRender(fromSnap){
+  if(!adm.classList.contains("open")||budTab!=="budget")return;
+  var root=document.getElementById("admBudget");
+  var focused=root.contains(document.activeElement)&&document.activeElement.tagName==="INPUT";
+  if(!root.firstChild||(fromSnap&&!focused)){
+    root.innerHTML='<div class="bud-sec"><div class="bud-h">Participants comptés</div><div id="budCnt"></div><label class="bud-chk"><input type="checkbox" id="bInc"> Inclure les personnes en attente</label></div>'
+      +'<div class="bud-sec"><div class="bud-h">Participation demandée (€ par personne)</div><div class="bud-row"><label>Tranche basse<input type="text" inputmode="decimal" id="bLow"></label><label>Tranche haute<input type="text" inputmode="decimal" id="bHigh"></label></div></div>'
+      +'<div class="bud-sec"><div class="bud-h">Ma contribution (€, en plus)</div><div class="bud-row"><label>Minimum<input type="text" inputmode="decimal" id="bOwnMin"></label><label>Maximum<input type="text" inputmode="decimal" id="bOwnMax"></label></div></div>'
+      +'<div class="bud-sec"><div class="bud-h">Logement (montant fixe, €)</div><input type="text" inputmode="decimal" id="bLog"></div>'
+      +'<div class="bud-sec"><div class="bud-h">Répartition du reste (%)</div><div class="bud-row"><label>🍖 Nourriture<input type="text" inputmode="decimal" id="bPN"></label><label>🍺 Boisson<input type="text" inputmode="decimal" id="bPB"></label></div><div class="bud-row" style="margin-top:8px"><label>🎲 Activités<input type="text" inputmode="decimal" id="bPA"></label><label>🛟 Imprévus<input type="text" inputmode="decimal" id="bPI"></label></div><div id="budPct" class="bud-tot"></div></div>'
+      +'<div id="budRes"></div>';
+    Object.keys(BUD_IDS).forEach(function(id){document.getElementById(id).value=String(bud[BUD_IDS[id]]).replace(".",",")});
+    document.getElementById("bInc").checked=bud.inc;
+  }
+  budRes();
+}
+function budSave(){
+  clearTimeout(budTimer);
+  budTimer=setTimeout(async function(){
+    if(!isAdmin())return;
+    var d={inc:bud.inc,at:Date.now()};BUD_KEYS.forEach(function(k){d[k]=bud[k]});
+    try{await setDoc(doc(db,"budget","main"),d);admMsg.textContent=""}
+    catch(e){admMsg.textContent="Échec de l’enregistrement du budget (règles Firestore à publier ?)."}
+  },700);
+}
+function admTab(t){
+  budTab=t;
+  document.getElementById("admPeople").style.display=t==="people"?"block":"none";
+  document.getElementById("admBudget").style.display=t==="budget"?"block":"none";
+  document.getElementById("admTabP").classList.toggle("on",t==="people");
+  document.getElementById("admTabB").classList.toggle("on",t==="budget");
+  admMsg.textContent="";
+  if(t==="budget")budRender();else refreshAdmin();
+}
+document.getElementById("admTabP").addEventListener("click",function(){admTab("people")});
+document.getElementById("admTabB").addEventListener("click",function(){admTab("budget")});
+document.getElementById("admBudget").addEventListener("input",function(ev){
+  var t=ev.target,k=BUD_IDS[t.id];
+  if(k){var v=parseFloat(String(t.value).replace(",","."));bud[k]=isFinite(v)&&v>=0?v:0;budRes();budSave()}
+});
+document.getElementById("admBudget").addEventListener("change",function(ev){
+  if(ev.target.id==="bInc"){bud.inc=ev.target.checked;budRes();budSave()}
+});
 if(admBtn){
   admBtn.addEventListener("click",function(){adm.classList.add("open");admMsg.textContent="";refreshAdmin()});
   document.getElementById("admX").addEventListener("click",function(){adm.classList.remove("open");admEdit=null});
   admQ.addEventListener("input",refreshAdmin);
+  document.getElementById("admBk").addEventListener("click",function(){
+    if(!isAdmin())return;
+    var data={exporte:new Date().toISOString(),participants:people,scores:scoresList,disqualifies:Object.keys(dqInfo).map(function(k){return dqInfo[k]})};
+    var blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
+    var a=document.createElement("a");a.href=URL.createObjectURL(blob);
+    a.download="sauvegarde-stephane30-"+new Date().toISOString().slice(0,10)+".json";
+    document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},1000);
+    admMsg.textContent="Sauvegarde téléchargée ✅";
+  });
   admList.addEventListener("click",async function(ev){
     var t=ev.target.closest("[data-act]");if(!t)return;
     var act=t.dataset.act,k=t.dataset.key;
@@ -1365,6 +1484,14 @@ if(admBtn){
     if(act==="chip"){var wi=document.getElementById("admWhy");if(wi){wi.value=t.dataset.t;admWhyVal=wi.value}return}
     if(act==="dq"){admEdit=k;admWhyVal=(dqInfo[k]&&dqInfo[k].reason)||"";refreshAdmin();return}
     if(act==="cancel"){admEdit=null;refreshAdmin();return}
+    if(act==="del"){
+      var ed=admEntries().filter(function(x){return x.key===k})[0];
+      if(!ed||!ed.reg.length||ed.reg.some(function(p){return p.org}))return;
+      if(!confirm("Supprimer l’inscription de « "+ed.name+" » ? Son dossard sera libéré. Ses éventuels scores restent enregistrés."))return;
+      try{admMsg.textContent="";for(var i=0;i<ed.reg.length;i++)await deleteDoc(doc(db,"participants",ed.reg[i].id));admMsg.textContent="Inscription supprimée ✅"}
+      catch(err){admMsg.textContent="Échec de la suppression : ajoute « isAdmin() » à la règle delete des participants dans Firestore."}
+      refreshAdmin();return;
+    }
     var e=admEntries().filter(function(x){return x.key===k})[0];
     try{
       admMsg.textContent="";
@@ -1520,11 +1647,14 @@ function speedCurve(km){
 function resizeCanvas(){
   const rect=gameStage.getBoundingClientRect();
   const dpr=Math.min(window.devicePixelRatio||1,2);
-  W=rect.width>40 ? rect.width : Math.min(460,window.innerWidth||380);
-  H=rect.height>80 ? rect.height : Math.max(400,(window.innerHeight||640)-84);
-  canvas.width=W*dpr;
-  canvas.height=H*dpr;
-  ctx.setTransform(dpr,0,0,dpr,0,0);
+  const rw=rect.width>40 ? rect.width : Math.min(460,window.innerWidth||380);
+  const rh=rect.height>80 ? rect.height : Math.max(400,(window.innerHeight||640)-84);
+  /* Petits écrans : on dézoome la scène (sans toucher au gameplay) pour que tout reste visible */
+  const sc=Math.min(1,rw/400,rh/620);
+  W=rw/sc;H=rh/sc;
+  canvas.width=Math.round(rw*dpr);
+  canvas.height=Math.round(rh*dpr);
+  ctx.setTransform(dpr*sc,0,0,dpr*sc,0,0);
 
   const pRect=profileCanvas.getBoundingClientRect();
   const pw=pRect.width>20?pRect.width:220;
@@ -2660,6 +2790,13 @@ function openGame(){
 }
 
 function closeGame(){
+  /* abandon avec la croix : la partie compte (comme un DNF) si elle a vraiment démarré */
+  try{
+    if(state && !state.scoreSaved && !state.finished && state.elapsedSec>=3){
+      state.finalStats=state.finalStats||{km:Number(Math.min(180,state.km).toFixed(1)),dp:Math.round(state.dp),score:Math.round(state.score),timeSec:Number(state.elapsedSec.toFixed(1)),finisher:false};
+      saveScoreIfValid();
+    }
+  }catch(e){console.error(e)}
   if(state)state.running=false;
   cancelAnimationFrame(rafId);
   stopGameMusicAndResumeSite();
